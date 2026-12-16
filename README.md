@@ -129,6 +129,7 @@ Only the tab's session titles leave your machine, and only when you turn this on
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `enabled` | `true` | Master switch. |
+| `preferred_app` | `""` | In a split, use the title of the sole agent reporting this OSC 7501 app (e.g. `"kelir"`). Set `follow_new_sessions` to `true` to follow retitles. Manual names still win. Zero or multiple matches keep the existing split behavior. |
 | `follow_new_sessions` | `false` | `true` keeps retitling a name it wrote as the agent's title changes (after `/clear`, a restart); `false` pins the first title. |
 | `lowercase_titles` | `false` | Lowercase generated titles. |
 | `max_length` | `40` | Longest title, in characters. |

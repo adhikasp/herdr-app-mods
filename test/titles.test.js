@@ -138,3 +138,23 @@ test("the model is asked only after the titles hold still", () => {
   const later = run({ spaces, agents, cfg: c, seen: first.seen, now: 4200 });
   assert.equal(later.llm.length, 1);
 });
+
+test("a split follows one preferred app through a retitle without taking a manual name", () => {
+  const spaces = [{ id: "s", tabs: [tab("t1", "1", false)] }];
+  const agents = [agent("a", "t1", "Other task"), { ...agent("b", "t1", "Why is the preview blank?"), app: "kelir" }];
+  const config = { ...cfg, preferred_app: "kelir", follow_new_sessions: true, multi_agent_titles: true };
+  assert.deepEqual(run({ spaces, agents }).renames, []);
+  const first = run({ spaces, agents, cfg: config });
+  assert.deepEqual(first.renames, [{ tabId: "t1", name: agents[1].title }]);
+  assert.deepEqual(first.llm, []);
+  spaces[0].tabs[0] = tab("t1", agents[1].title, true);
+  agents[1].title = "Preview layout";
+  const next = () => run({ spaces, agents, cfg: config, state: first.state });
+  assert.deepEqual(next().renames, [{ tabId: "t1", name: "Preview layout" }]);
+  agents[0].app = "kelir";
+  assert.deepEqual(next().renames, []);
+  assert.equal(next().llm.length, 1);
+  agents[0].app = "codex";
+  spaces[0].tabs[0].name = "Personal";
+  assert.deepEqual(next().renames, []);
+});

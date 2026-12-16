@@ -9,8 +9,8 @@
 //     makes it eligible again.
 //   - By default a name stays with the first title it was written for; with
 //     `follow_new_sessions` it tracks the agent's title (after /clear, a restart).
-//   - A tab holding two or more agents is left alone unless `multi_agent_titles`
-//     is on, which names it from all their titles with one model request.
+//   - A split with one preferred app uses its title. Otherwise the optional
+//     multi-agent model can name it from all titles.
 
 import { LLM_DEFAULTS, parseEnvKey, replyContent } from "./llm.js";
 
@@ -19,6 +19,7 @@ export { parseEnvKey };
 export const DEFAULTS = {
   enabled: true,
   follow_new_sessions: false,
+  preferred_app: "",
   lowercase_titles: false,
   max_length: 40,
   settle_ms: 3000,
@@ -122,8 +123,11 @@ export function plan({ spaces, agents, state = {}, seen = {}, cfg = DEFAULTS, no
         next[tab.id] = { name: st.name }; // the name was cleared: eligible again
       }
       const here = agents.filter((a) => a.tab === tab.id);
-      if (here.length === 1) {
-        const cand = agentTitle(here[0], cfg);
+      // Use the OSC app identity, independent of focus, process name and pane order.
+      const preferred = cfg.preferred_app ? here.filter((a) => a.app === cfg.preferred_app) : [];
+      const lead = here.length === 1 ? here[0] : preferred.length === 1 ? preferred[0] : null;
+      if (lead) {
+        const cand = agentTitle(lead, cfg);
         if (!cand || /^\d+$/.test(cand)) continue;
         if (ours && !cfg.follow_new_sessions) continue; // pinned to the first title
         if (ours && same(cand, tab.name)) continue;
